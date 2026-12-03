@@ -98,6 +98,30 @@ class DashboardControllerTest {
     }
 
     @Test
+    void summaryDefaultsToTheLast30DaysAndNamesTheWorstCarrierAndBusiestCategory() throws Exception {
+        mvc.perform(get("/api/summary"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.from").value("2026-08-22"))
+                .andExpect(jsonPath("$.to").value("2026-09-21"))
+                .andExpect(jsonPath("$.onTimeRate").value(0.937))
+                .andExpect(jsonPath("$.openTickets").value(114))
+                .andExpect(jsonPath("$.revenue").value(360095.5))
+                .andExpect(jsonPath("$.orders").value(624))
+                .andExpect(jsonPath("$.worstCarrier").value("Kessler Logistics"))
+                .andExpect(jsonPath("$.busiestTicketCategory").value("Delivery delay"));
+    }
+
+    @Test
+    void summaryOfAnEmptyRangeHasNullNames() throws Exception {
+        mvc.perform(get("/api/summary").param("from", "2026-09-21").param("to", "2026-09-01"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orders").value(0))
+                .andExpect(jsonPath("$.onTimeRate").isEmpty())
+                .andExpect(jsonPath("$.worstCarrier").isEmpty())
+                .andExpect(jsonPath("$.busiestTicketCategory").isEmpty());
+    }
+
+    @Test
     void vendorsIncludeDaysUntilContractEndAndTheNoticeWindowFlag() throws Exception {
         mvc.perform(get("/api/vendors"))
                 .andExpect(status().isOk())
